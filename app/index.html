@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Tickets</title>
+<link rel="stylesheet" href="styles.css">
+<script src="/bugs.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>Campus Tickets</h1>
+  <p>Student concerts, no lines.</p>
+</header>
+
+<main>
+  <section id="events-view" aria-label="Events">
+    <h2>Upcoming events</h2>
+    <ul id="event-list" class="events"></ul>
+  </section>
+
+  <section id="checkout-view" aria-label="Checkout" hidden>
+    <button type="button" class="link" id="back-from-checkout">← Back to events</button>
+    <h2 id="checkout-title">Checkout</h2>
+    <form id="checkout-form" novalidate>
+      <label for="quantity">Number of tickets</label>
+      <input id="quantity" name="quantity" type="number" value="1" min="1">
+      <p class="error" id="quantity-error" role="alert" data-testid="quantity-error"></p>
+
+      <label for="code">Discount code</label>
+      <div class="row">
+        <input id="code" name="code" type="text" autocomplete="off">
+        <button type="button" id="apply-code">Apply</button>
+      </div>
+      <p class="note" id="code-message" role="status" data-testid="code-message"></p>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="off">
+      <p class="error" id="email-error" role="alert" data-testid="email-error"></p>
+
+      <dl class="summary" aria-label="Order summary">
+        <dt>Tickets</dt><dd data-testid="subtotal" id="subtotal"></dd>
+        <dt>Discount</dt><dd data-testid="discount" id="discount"></dd>
+        <dt>Service fees</dt><dd data-testid="fees" id="fees"></dd>
+        <dt>Total</dt><dd data-testid="total" id="total" class="total"></dd>
+      </dl>
+      <button type="submit" id="checkout" class="primary">Checkout</button>
+    </form>
+  </section>
+
+  <section id="confirmation-view" aria-label="Confirmation" hidden>
+    <h2>You’re going!</h2>
+    <p>Order number: <strong data-testid="order-number" id="order-number"></strong></p>
+    <p>Event: <span data-testid="confirmed-event" id="confirmed-event"></span></p>
+    <p>Tickets: <span data-testid="confirmed-quantity" id="confirmed-quantity"></span></p>
+    <p>Paid: <span data-testid="confirmed-total" id="confirmed-total"></span></p>
+    <button type="button" id="back-to-events" class="primary">Back to events</button>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

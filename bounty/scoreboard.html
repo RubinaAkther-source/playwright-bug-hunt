@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug Bounty Scoreboard</title>
+<style>
+  :root { --bg: #f4f2ec; --panel: #fff; --ink: #1c1b19; --muted: #6b675f; --line: #e2ded4; --good: #1f7a4d; --good-soft: #e3f4ea; --bad: #b3261e; --bad-soft: #fbe4e2; --accent: #2f5bea; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141413; --panel: #1e1d1b; --ink: #eeece6; --muted: #a29f96; --line: #33312d; --good: #6fd29b; --good-soft: #1b3326; --bad: #ff8a80; --bad-soft: #3d1c1a; --accent: #8fa8ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 56px; }
+  .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); margin: 0; }
+  h1 { font-size: 26px; margin: 4px 0 20px; }
+  .score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+  @media (max-width: 600px) { .score { grid-template-columns: 1fr; } }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .tile b { display: block; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  .bugs { display: grid; gap: 10px; }
+  .bug { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .bug.caught { border-left-color: var(--good); }
+  .bug .top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .bug h3 { margin: 0; font-size: 15px; }
+  .chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--line); white-space: nowrap; }
+  .chip.good { background: var(--good-soft); color: var(--good); }
+  .bug ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .alarm { background: var(--bad-soft); color: var(--bad); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+  .alarm ul { margin: 6px 0 0; padding-left: 18px; }
+  a.cta { display: inline-block; margin-top: 24px; background: var(--accent); color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 10px; font-weight: 600; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Campus Tickets · automated test suite</p>
+  <h1>Bug Bounty Scoreboard</h1>
+  <div id="root"></div>
+</main>
+<script>
+  const R = /*RESULTS*/null;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const root = document.getElementById("root");
+  if (!R) {
+    root.innerHTML = "<p>No results yet. Run <code>npm run bounty</code> to fill in this page.</p>";
+  } else {
+    const alarms = R.falseAlarms.length
+      ? `<div class="alarm"><strong>Broken tests: these fail even on a correct app, so they expect something the spec never said. They don’t count as catches.</strong><ul>${R.falseAlarms.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>`
+      : "";
+    const bugs = R.bugs.map((b) => `<div class="bug ${b.caught ? "caught" : ""}">
+        <div class="top"><h3>${b.caught ? esc(b.name) : "Still hiding"}</h3>
+        <span class="chip ${b.caught ? "good" : ""}">${b.caught ? "Caught" : "Somewhere in " + esc(b.rule) + ": " + esc(b.area)}</span></div>
+        ${b.caught ? `<ul>${b.caughtBy.map((t) => `<li>Caught by: ${esc(t)}</li>`).join("")}</ul>` : ""}</div>`).join("");
+    root.innerHTML = `<div class="score">
+        <div class="tile"><b>${R.caught} / ${R.total}</b><span>hidden bugs caught</span></div>
+        <div class="tile"><b>${R.falseAlarms.length}</b><span>broken tests</span></div>
+        <div class="tile"><b>${R.tests}</b><span>automated tests in the suite</span></div>
+      </div>${alarms}<div class="bugs">${bugs}</div>
+      <a class="cta" href="report/index.html">Watch the robot catch them (Playwright report)</a>
+      <footer>Scored ${new Date(R.at).toLocaleString()}. A bug counts as caught only when a test fails because of that bug, not because the test itself is wrong.</footer>`;
+  }
+</script>
+</body>
+</html>
